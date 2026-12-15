@@ -19,25 +19,19 @@
   <a class="skip-link" href="#gallery">Skip to wallpapers</a>
   <div class="shell">
     <header class="header">
-      <a class="brand" href="./" aria-label="Awesome Agents Backgrounds home"><span class="brand-mark" aria-hidden="true">&gt;_</span><span>awesome<span class="brand-dot">.</span>agents<span class="brand-dot">.</span>backgrounds</span></a>
+      <a class="brand" href="./" aria-label="Awesome Agents Backgrounds home"><span class="brand-mark" aria-hidden="true">&gt;_</span><span>awesome<span>.</span>agents<span>.</span>backgrounds</span></a>
       <nav aria-label="Main navigation">
         <a href="https://github.com/digitarald/awesome-agents-backgrounds">GitHub <span aria-hidden="true">↗</span></a>
-        <a href="#how-to">How to use</a>
+        <a href="#how-to" data-how>How to use <span aria-hidden="true">↘</span></a>
       </nav>
     </header>
 
     <main>
-      <section class="intro" aria-labelledby="page-title">
-        <div>
-          <h1 id="page-title">Give your agents<br>some <em>atmosphere<span>.</span></em></h1>
-          <p>A little more life behind the chat. Animated, open-source backgrounds for the <strong>VS Code Agents window</strong>.</p>
-        </div>
-        <div class="intro-note"><span aria-hidden="true">//</span> less blank canvas,<br>more happy accidents.</div>
-      </section>
-
-      <section id="gallery" class="gallery" aria-labelledby="gallery-title" tabindex="-1">
-        <div class="gallery-heading">
-          <div><h2 id="gallery-title">The collection<span>.</span></h2><p>Fixed-grid ASCII. Big feelings. Small distractions.</p></div>
+      <section id="gallery" class="gallery" aria-labelledby="page-title" tabindex="-1">
+        <div class="sidebar">
+          <h1 id="page-title"><span>AWESOME</span><span>AGENTS</span><span class="title-last">BACKGROUNDS<span>.</span></span></h1>
+          <p class="tagline">A little atmosphere for the <strong>VS Code Agents window.</strong></p>
+          <nav class="index" aria-label="Wallpapers">{{index}}</nav>
           <div class="theme-switch" role="group" aria-label="Preview theme">
             <button type="button" data-theme="auto" aria-pressed="true" title="Follow your system theme; use higher-contrast artwork in light mode">Auto</button>
             <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
@@ -45,25 +39,20 @@
             <button type="button" data-theme="light-contrast" aria-pressed="false" title="Light artwork with higher contrast">Light +</button>
           </div>
         </div>
-        <div class="gallery-grid">{{gallery}}</div>
-        <p class="gallery-note"><span aria-hidden="true">*</span> Previews are still by default. Hit play to see them move; animated downloads are 2560 × 1440, 12-second loops.</p>
+        <div class="gallery-stage">{{gallery}}</div>
       </section>
 
-      <section class="how" id="how-to" aria-labelledby="how-title">
-        <div><h2 id="how-title">Make it yours<span>.</span></h2><p>No extension. No agent turn. Just a file.</p></div>
-        <ol>
-          <li><span class="step" aria-hidden="true">01</span><div><strong>Pick a little atmosphere.</strong><p>Download an animated wallpaper, or a still if you prefer less motion.</p></div></li>
-          <li><span class="step" aria-hidden="true">02</span><div><strong>Open the Command Palette.</strong><p>In the Agents window, run <code>Chat: Set Background...</code> and choose <code>Image...</code>.</p></div></li>
-          <li><span class="step" aria-hidden="true">03</span><div><strong>Let it fill the window.</strong><p>Select your file. For these wallpapers, choose <code>Stretch</code> under <code>Chat: Change Background Layout...</code>.</p></div></li>
-        </ol>
-      </section>
+      <details class="how" id="how-to">
+        <summary>How to use <span aria-hidden="true">+</span></summary>
+        <div><p>Download a wallpaper. In the Agents window, open the Command Palette and run <code>Chat: Set Background...</code> → <code>Image...</code>. Choose <code>Stretch</code> under <code>Chat: Change Background Layout...</code>.</p><p>No extension. No agent turn. Still versions are available for less motion.</p></div>
+      </details>
     </main>
 
     <footer class="footer">
-      <p>Made for the in-between moments. <a href="https://github.com/digitarald/awesome-agents-backgrounds/blob/main/CONTRIBUTING.md">Add your own <span aria-hidden="true">↗</span></a></p>
-      <p>Independent and community-made. Not affiliated with Microsoft or GitHub. <a href="https://github.com/digitarald/awesome-agents-backgrounds/blob/main/LICENSE-ARTWORK">Artwork: CC BY 4.0</a></p>
+      <p>Made for the in-between moments. <a href="https://github.com/digitarald/awesome-agents-backgrounds/blob/main/CONTRIBUTING.md">Add yours <span aria-hidden="true">↗</span></a></p>
+      <p>Independent / not affiliated with Microsoft or GitHub. <a href="https://github.com/digitarald/awesome-agents-backgrounds/blob/main/LICENSE-ARTWORK">CC BY 4.0</a></p>
     </footer>
   </div>
-  <noscript><p class="no-script">JavaScript is off. You can still download every animated and still version below each wallpaper.</p></noscript>
+  <noscript><p class="no-script">JavaScript is off. All wallpapers and downloads are listed below; use the index to jump between them.</p></noscript>
 </body>
 </html>

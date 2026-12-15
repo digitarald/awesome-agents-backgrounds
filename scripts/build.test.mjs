@@ -29,13 +29,17 @@ function webp(data) {
 }
 
 test('catalog contains unique IDs and files and all theme variants', () => {
-  assert.equal(validate(copy()).backgrounds.length, 2);
+  assert.equal(validate(copy()).backgrounds.length, 3);
   const duplicate = copy(); duplicate.backgrounds[1].id = duplicate.backgrounds[0].id;
   assert.throws(() => validate(duplicate), /duplicate background ID/);
   const missing = copy(); missing.backgrounds[0].variants.pop();
   assert.throws(() => validate(missing), /provide dark, light/);
   const unsafe = copy(); unsafe.backgrounds[0].variants[0].file = '../outside.webp';
   assert.throws(() => validate(unsafe), /invalid or duplicate file/);
+  const frame = copy(); frame.backgrounds[2].variants[0].stillFrame = -1;
+  assert.throws(() => validate(frame), /stillFrame must be a non-negative integer/);
+  const featured = copy(); featured.backgrounds[0].featured = true;
+  assert.throws(() => validate(featured), /Only one wallpaper/);
 });
 
 test('catalog fields are escaped and distinct submitters receive credit', () => {
@@ -69,6 +73,9 @@ test('build emits accessible cards, working asset links and no template markers'
   assert.match(html, /aria-label="Preview theme"/);
   assert.match(html, /prefers-reduced-motion|no-script/);
   assert.equal((html.match(/class="wallpaper"/g) ?? []).length, catalog.backgrounds.length);
+  assert.match(html, /data-select="jelly-bop" aria-current="true"/);
+  assert.match(html, /data-wallpaper="jelly-bop" data-variant="dark" data-active="true"/);
+  assert.match(html, /id="how-to"/);
   for (const entry of catalog.backgrounds) {
     assert.match(html, new RegExp(`aria-labelledby="${entry.id}-title"`));
     for (const variant of entry.variants) {

@@ -3,6 +3,29 @@ const system = window.matchMedia('(prefers-color-scheme: light)');
 const buttons = [...document.querySelectorAll('[data-theme]')].filter(element => element instanceof HTMLButtonElement);
 const cards = [...document.querySelectorAll('[data-wallpaper]')];
 const labels = { dark: 'Dark', light: 'Light', 'light-contrast': 'Light +' };
+const index = [...document.querySelectorAll('[data-select]')];
+root.dataset.enhanced = 'true';
+
+function setPlaying(card, playing) {
+  card.playing = playing;
+  const button = card.querySelector('.play');
+  button.setAttribute('aria-pressed', String(playing));
+  button.querySelector('.play-symbol path').setAttribute('d', playing ? 'M3 2h2v8H3z M7 2h2v8H7z' : 'M3 2l6 4-6 4z');
+  button.querySelector('.play-label').textContent = playing ? 'Pause preview' : 'Play preview';
+  card.image.src = `assets/${playing ? card.variant.file : card.variant.preview}`;
+}
+
+function selectWallpaper(id) {
+  for (const card of cards) {
+    const active = card.dataset.wallpaper === id;
+    if (!active && card.playing) { setPlaying(card, false); }
+    card.dataset.active = String(active);
+  }
+  for (const link of index) {
+    if (link.dataset.select === id) { link.setAttribute('aria-current', 'true'); }
+    else { link.removeAttribute('aria-current'); }
+  }
+}
 
 function selectTheme(theme) {
   const selected = theme === 'auto' ? (system.matches ? 'light-contrast' : 'dark') : theme;
@@ -23,6 +46,9 @@ function selectTheme(theme) {
     card.image.src = `assets/${card.playing ? variant.file : variant.preview}`;
     card.dataset.variant = selected;
     card.querySelector('.preview-label').textContent = labels[selected];
+    const download = card.querySelector('.download');
+    download.href = `assets/${variant.file}`;
+    download.setAttribute('aria-label', `Download ${card.querySelector('h2').textContent} (current theme)`);
   }
 }
 
@@ -32,13 +58,7 @@ for (const card of cards) {
   card.playing = false;
   const button = card.querySelector('.play');
   button.hidden = false;
-  button.addEventListener('click', () => {
-    card.playing = !card.playing;
-    button.setAttribute('aria-pressed', String(card.playing));
-    button.querySelector('.play-symbol path').setAttribute('d', card.playing ? 'M3 2h2v8H3z M7 2h2v8H7z' : 'M3 2l6 4-6 4z');
-    button.querySelector('.play-label').textContent = card.playing ? 'Pause preview' : 'Play preview';
-    card.image.src = `assets/${card.playing ? card.variant.file : card.variant.preview}`;
-  });
+  button.addEventListener('click', () => setPlaying(card, !card.playing));
   card.image.addEventListener('error', () => {
     if (card.playing) {
       card.playing = false;
@@ -53,6 +73,19 @@ for (const card of cards) {
 
 for (const button of buttons) {
   button.addEventListener('click', () => selectTheme(button.dataset.theme));
+}
+
+for (const link of index) {
+  link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { return; }
+    event.preventDefault();
+    selectWallpaper(link.dataset.select);
+  });
+}
+
+const how = document.querySelector('#how-to');
+for (const link of document.querySelectorAll('[data-how]')) {
+  link.addEventListener('click', () => { how.open = true; });
 }
 
 system.addEventListener('change', () => {

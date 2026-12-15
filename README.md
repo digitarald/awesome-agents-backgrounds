@@ -2,7 +2,7 @@
 
 A little atmosphere for the place where your agents live. ✳
 
-[![Axon Fern and Moon Jelly: animated ASCII backgrounds](assets/cover.webp)](https://digitarald.github.io/awesome-agents-backgrounds/)
+[![Axon Fern, Moon Jelly and Jelly Bop: animated ASCII backgrounds](assets/cover.webp)](https://digitarald.github.io/awesome-agents-backgrounds/)
 
 **[Explore the gallery](https://digitarald.github.io/awesome-agents-backgrounds/)** · [Submit a background](CONTRIBUTING.md)
 
@@ -16,4 +16,4 @@ No extension, no agent turn. Stills are available if motion isn't your thing. Th
 
 ## Credits & license
 
-Initial artwork: [@digitarald](https://github.com/digitarald), with GitHub Copilot. [CC BY 4.0](LICENSE-ARTWORK) for artwork; [MIT](LICENSE) for the site and tooling. Independent and community-made; not affiliated with Microsoft or GitHub.
+Artwork: [@digitarald](https://github.com/digitarald), with GitHub Copilot. [CC BY 4.0](LICENSE-ARTWORK) for artwork; [MIT](LICENSE) for the site and tooling. Independent and community-made; not affiliated with Microsoft or GitHub.

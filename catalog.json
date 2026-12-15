@@ -29,6 +29,22 @@
         { "id": "light", "label": "Light", "file": "moon-jelly-grid-light-12x24.webp", "preview": "moon-jelly-light-preview.webp", "still": "moon-jelly-light-still.webp", "alt": "Pale blue ASCII jellyfish and floating particles in light water." },
         { "id": "light-contrast", "label": "Light +", "file": "moon-jelly-grid-light-contrast-12x24.webp", "preview": "moon-jelly-light-contrast-preview.webp", "still": "moon-jelly-light-contrast-still.webp", "alt": "Higher-contrast blue ASCII jellyfish and floating particles in light water." }
       ]
+    },
+    {
+      "id": "jelly-bop",
+      "name": "Jelly Bop — Orbit",
+      "featured": true,
+      "tagline": "Small hops. Big main-character energy.",
+      "description": "Blobby bounces across the screen, rotates in 3D, and leaves little ASCII sparks behind. A nine-second loop.",
+      "author": "digitarald",
+      "submittedBy": "digitarald",
+      "assistedBy": "GitHub Copilot",
+      "license": "CC-BY-4.0",
+      "variants": [
+        { "id": "dark", "label": "Dark", "file": "blobby-jelly-bop-dark.webp", "preview": "blobby-jelly-bop-dark-preview.webp", "still": "blobby-jelly-bop-dark-still.webp", "alt": "A blue, drop-shaped 3D ASCII pet with antennae, bouncing and leaving sparks against dark charcoal.", "stillFrame": 45 },
+        { "id": "light", "label": "Light", "file": "blobby-jelly-bop-light.webp", "preview": "blobby-jelly-bop-light-preview.webp", "still": "blobby-jelly-bop-light-still.webp", "alt": "A blue, drop-shaped 3D ASCII pet with antennae, bouncing and leaving sparks on a light background.", "stillFrame": 45 },
+        { "id": "light-contrast", "label": "Light +", "file": "blobby-jelly-bop-light-contrast.webp", "preview": "blobby-jelly-bop-light-contrast-preview.webp", "still": "blobby-jelly-bop-light-contrast-still.webp", "alt": "A higher-contrast blue, drop-shaped 3D ASCII pet with antennae, bouncing and leaving sparks on a light background.", "stillFrame": 45 }
+      ]
     }
   ]
 }

@@ -19,6 +19,7 @@ export function validate(catalog) {
   }
   const ids = new Set();
   const files = new Set();
+  if (catalog.backgrounds.filter(entry => entry.featured).length > 1) { throw new Error('Only one wallpaper may be featured.'); }
   for (const entry of catalog.backgrounds) {
     if (!slug.test(entry.id ?? '') || ids.has(entry.id)) { throw new Error(`Invalid or duplicate background ID: ${entry.id}`); }
     ids.add(entry.id);
@@ -28,10 +29,12 @@ export function validate(catalog) {
     if (!handle.test(entry.author ?? '') || (entry.submittedBy && !handle.test(entry.submittedBy))) { throw new Error(`${entry.id}: invalid GitHub handle`); }
     if (entry.license !== 'CC-BY-4.0') { throw new Error(`${entry.id}: artwork must use CC-BY-4.0`); }
     if (entry.assistedBy && typeof entry.assistedBy !== 'string') { throw new Error(`${entry.id}: assistedBy must be a string`); }
+    if (entry.featured !== undefined && typeof entry.featured !== 'boolean') { throw new Error(`${entry.id}: featured must be a boolean`); }
     if (!Array.isArray(entry.variants) || entry.variants.length !== variants.length) { throw new Error(`${entry.id}: provide dark, light, and light-contrast variants`); }
     for (const [index, variant] of entry.variants.entries()) {
       if (variant.id !== variants[index]) { throw new Error(`${entry.id}: variants must be dark, light, light-contrast in that order`); }
       if (!variant.label || !variant.alt) { throw new Error(`${entry.id}: ${variant.id} needs a label and alt text`); }
+      if (variant.stillFrame !== undefined && (!Number.isInteger(variant.stillFrame) || variant.stillFrame < 0)) { throw new Error(`${entry.id}: stillFrame must be a non-negative integer`); }
       for (const field of ['file', 'preview', 'still']) {
         if (!filename.test(variant[field] ?? '') || variant[field].includes('..') || files.has(variant[field])) {
           throw new Error(`${entry.id}: invalid or duplicate ${field}: ${variant[field]}`);
@@ -43,26 +46,23 @@ export function validate(catalog) {
   return catalog;
 }
 
-export function card(entry) {
+export function card(entry, active = Boolean(entry.featured)) {
   const dark = entry.variants[0];
   const author = `<a href="https://github.com/${escape(entry.author)}">@${escape(entry.author)}</a>`;
   const submitted = entry.submittedBy && entry.submittedBy.toLowerCase() !== entry.author.toLowerCase() ? ` · submitted by <a href="https://github.com/${escape(entry.submittedBy)}">@${escape(entry.submittedBy)}</a>` : '';
   const assisted = entry.assistedBy ? ` · with ${escape(entry.assistedBy)}` : '';
-  const data = JSON.stringify(Object.fromEntries(entry.variants.map(({ id, file, preview, alt }) => [id, { file, preview, alt }]))).replace(/</g, '\\u003c');
+  const data = JSON.stringify(Object.fromEntries(entry.variants.map(({ id, file, preview, still, alt }) => [id, { file, preview, still, alt }]))).replace(/</g, '\\u003c');
   const download = (variant, field) => `<a href="assets/${escape(variant[field])}" download aria-label="Download ${escape(entry.name)} ${escape(variant.label)} ${field === 'still' ? 'still' : 'animated'} wallpaper">${escape(variant.label)}</a>`;
-  return `<article class="wallpaper" data-wallpaper="${escape(entry.id)}" data-variant="dark" aria-labelledby="${escape(entry.id)}-title">
+  return `<article class="wallpaper" id="art-${escape(entry.id)}" data-wallpaper="${escape(entry.id)}" data-variant="dark" data-active="${active ? 'true' : 'false'}" aria-labelledby="${escape(entry.id)}-title">
   <script type="application/json">${data}</script>
+  <div class="stage-top"><h2 id="${escape(entry.id)}-title">${escape(entry.name)}</h2><span class="preview-label" aria-label="Current preview theme">Dark</span></div>
   <div class="preview">
-    <img src="assets/${escape(dark.preview)}" alt="${escape(dark.alt)}" width="960" height="540" decoding="async" loading="lazy">
+    <img src="assets/${escape(dark.preview)}" alt="${escape(dark.alt)}" width="960" height="540" decoding="async" ${active ? 'fetchpriority="high"' : 'loading="lazy"'}>
     <button type="button" class="play" aria-pressed="false" aria-label="Play or pause ${escape(entry.name)} preview" hidden><span class="play-symbol" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11"><path d="M3 2l6 4-6 4z"/></svg></span><span class="play-label">Play preview</span></button>
   </div>
   <div class="wallpaper-body">
-    <div class="title-row"><h3 id="${escape(entry.id)}-title">${escape(entry.name)}</h3><span class="preview-label" aria-label="Current preview theme">Dark</span></div>
-    <p class="tagline">${escape(entry.tagline)}</p>
-    <p class="description">${escape(entry.description)}</p>
-    <p class="credit">by ${author}${submitted}${assisted}</p>
-    <div class="downloads"><span>Animated:</span>${entry.variants.map(variant => download(variant, 'file')).join(' ')}</div>
-    <details class="still-downloads"><summary>Prefer a still?</summary><div>${entry.variants.map(variant => download(variant, 'still')).join(' ')}</div></details>
+    <div class="wallpaper-copy"><p class="credit">by ${author}${submitted}${assisted}</p><p class="description">${escape(entry.description)}</p></div>
+    <div class="wallpaper-actions"><a class="download" href="assets/${escape(dark.file)}" download aria-label="Download ${escape(entry.name)} (current theme)"><span>Download</span><span aria-hidden="true">↘</span></a><details class="more-downloads"><summary>All versions</summary><div><div class="downloads"><span>Animated:</span>${entry.variants.map(variant => download(variant, 'file')).join(' ')}</div><div class="downloads"><span>Still:</span>${entry.variants.map(variant => download(variant, 'still')).join(' ')}</div></div></details></div>
   </div>
 </article>`;
 }
@@ -70,11 +70,14 @@ export function card(entry) {
 export async function build() {
   const catalog = validate(JSON.parse(await readFile(path.join(root, 'catalog.json'), 'utf8')));
   const template = await readFile(path.join(root, 'site/index.html'), 'utf8');
-  const gallery = catalog.backgrounds.map(card).join('\n');
-  if (!template.includes('{{gallery}}')) { throw new Error('The site template is missing its gallery marker.'); }
+  const entries = [...catalog.backgrounds].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+  const featured = entries.find(entry => entry.featured) ?? entries[0];
+  const gallery = entries.map(entry => card(entry, entry === featured)).join('\n');
+  const index = entries.map((entry, index) => `<a href="#art-${escape(entry.id)}" data-select="${escape(entry.id)}"${entry === featured ? ' aria-current="true"' : ''}><span class="index-number">${String(index + 1).padStart(2, '0')}</span><span>${escape(entry.name)}</span><span class="index-arrow" aria-hidden="true">↗</span></a>`).join('\n');
+  if (!template.includes('{{gallery}}') || !template.includes('{{index}}')) { throw new Error('The site template is missing its gallery or index marker.'); }
   await mkdir(output, { recursive: true });
   await Promise.all([
-    writeFile(path.join(output, 'index.html'), template.replace('{{gallery}}', gallery)),
+    writeFile(path.join(output, 'index.html'), template.replace('{{gallery}}', gallery).replace('{{index}}', index)),
     cp(path.join(root, 'site/styles.css'), path.join(output, 'styles.css')),
     cp(path.join(root, 'site/gallery.js'), path.join(output, 'gallery.js')),
     cp(path.join(root, 'assets'), path.join(output, 'assets'), { recursive: true }),
