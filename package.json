@@ -1,0 +1,15 @@
+{
+  "name": "awesome-agents-backgrounds",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A tiny gallery of animated backgrounds for the VS Code Agents window.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "start": "npm run build && node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

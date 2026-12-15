@@ -1,0 +1,34 @@
+{
+  "backgrounds": [
+    {
+      "id": "axon-fern",
+      "name": "Axon Fern",
+      "tagline": "A forest that thinks in green.",
+      "description": "Fern fronds and drifting spores, drawn in a fixed ASCII grid. A little neural, a little woodland.",
+      "author": "digitarald",
+      "submittedBy": "digitarald",
+      "assistedBy": "GitHub Copilot",
+      "license": "CC-BY-4.0",
+      "variants": [
+        { "id": "dark", "label": "Dark", "file": "axon-fern-grid-dark-12x24.webp", "preview": "axon-fern-dark-preview.webp", "still": "axon-fern-dark-still.webp", "alt": "Green ASCII fern fronds and drifting spores on a dark background." },
+        { "id": "light", "label": "Light", "file": "axon-fern-grid-light-12x24.webp", "preview": "axon-fern-light-preview.webp", "still": "axon-fern-light-still.webp", "alt": "Pale green ASCII fern fronds and drifting spores on a light background." },
+        { "id": "light-contrast", "label": "Light +", "file": "axon-fern-grid-light-contrast-12x24.webp", "preview": "axon-fern-light-contrast-preview.webp", "still": "axon-fern-light-contrast-still.webp", "alt": "Higher-contrast green ASCII fern fronds and drifting spores on a light background." }
+      ]
+    },
+    {
+      "id": "moon-jelly",
+      "name": "Moon Jelly",
+      "tagline": "Some days, drift is a strategy.",
+      "description": "An ASCII jelly bloom, floating through blue water and little constellations of particles.",
+      "author": "digitarald",
+      "submittedBy": "digitarald",
+      "assistedBy": "GitHub Copilot",
+      "license": "CC-BY-4.0",
+      "variants": [
+        { "id": "dark", "label": "Dark", "file": "moon-jelly-grid-dark-12x24.webp", "preview": "moon-jelly-dark-preview.webp", "still": "moon-jelly-dark-still.webp", "alt": "Blue ASCII jellyfish and floating particles in dark water." },
+        { "id": "light", "label": "Light", "file": "moon-jelly-grid-light-12x24.webp", "preview": "moon-jelly-light-preview.webp", "still": "moon-jelly-light-still.webp", "alt": "Pale blue ASCII jellyfish and floating particles in light water." },
+        { "id": "light-contrast", "label": "Light +", "file": "moon-jelly-grid-light-contrast-12x24.webp", "preview": "moon-jelly-light-contrast-preview.webp", "still": "moon-jelly-light-contrast-still.webp", "alt": "Higher-contrast blue ASCII jellyfish and floating particles in light water." }
+      ]
+    }
+  ]
+}

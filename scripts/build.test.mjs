@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build, card, escape, validate } from './build.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const catalog = JSON.parse(await readFile(path.join(root, 'catalog.json'), 'utf8'));
+
+function copy() { return structuredClone(catalog); }
+
+function webp(data) {
+  assert.equal(data.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(data.toString('ascii', 8, 12), 'WEBP');
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const chunk = data.toString('ascii', 12, 16);
+  if (chunk === 'VP8X') {
+    return { width: 1 + view.getUint32(24, true) % 0x1000000, height: 1 + view.getUint32(27, true) % 0x1000000, animated: Boolean(view.getUint8(20) & 2) };
+  }
+  if (chunk === 'VP8 ') {
+    return { width: view.getUint16(26, true) & 0x3fff, height: view.getUint16(28, true) & 0x3fff, animated: false };
+  }
+  if (chunk === 'VP8L') {
+    const bits = view.getUint32(21, true);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1, animated: false };
+  }
+  throw new Error(`Unknown WebP header ${chunk}`);
+}
+
+test('catalog contains unique IDs and files and all theme variants', () => {
+  assert.equal(validate(copy()).backgrounds.length, 2);
+  const duplicate = copy(); duplicate.backgrounds[1].id = duplicate.backgrounds[0].id;
+  assert.throws(() => validate(duplicate), /duplicate background ID/);
+  const missing = copy(); missing.backgrounds[0].variants.pop();
+  assert.throws(() => validate(missing), /provide dark, light/);
+  const unsafe = copy(); unsafe.backgrounds[0].variants[0].file = '../outside.webp';
+  assert.throws(() => validate(unsafe), /invalid or duplicate file/);
+});
+
+test('catalog fields are escaped and distinct submitters receive credit', () => {
+  const entry = copy().backgrounds[0];
+  entry.name = 'A < B & C'; entry.submittedBy = 'another-user';
+  const html = card(entry);
+  assert.match(html, /A &lt; B &amp; C/);
+  assert.match(html, /submitted by <a href="https:\/\/github.com\/another-user">@another-user<\/a>/);
+  assert.equal(escape('<script>'), '&lt;script&gt;');
+});
+
+test('all files exist and full wallpapers, stills and previews have valid dimensions', async () => {
+  for (const entry of catalog.backgrounds) {
+    for (const variant of entry.variants) {
+      for (const field of ['file', 'still', 'preview']) {
+        const data = await readFile(path.join(root, 'assets', variant[field]));
+        const info = webp(data);
+        assert.deepEqual([info.width, info.height], field === 'preview' ? [960, 540] : [2560, 1440], variant[field]);
+        if (field === 'file') { assert.equal(info.animated, true, variant.file); }
+        if (field === 'still' || field === 'preview') { assert.equal(info.animated, false, variant[field]); }
+      }
+    }
+  }
+});
+
+test('build emits accessible cards, working asset links and no template markers', async () => {
+  const output = await build();
+  const html = await readFile(path.join(output, 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /\{\{gallery\}\}/);
+  assert.match(html, /id="gallery".*tabindex="-1"/);
+  assert.match(html, /aria-label="Preview theme"/);
+  assert.match(html, /prefers-reduced-motion|no-script/);
+  assert.equal((html.match(/class="wallpaper"/g) ?? []).length, catalog.backgrounds.length);
+  for (const entry of catalog.backgrounds) {
+    assert.match(html, new RegExp(`aria-labelledby="${entry.id}-title"`));
+    for (const variant of entry.variants) {
+      assert.ok(html.includes(`href="assets/${variant.file}" download`));
+      assert.ok(html.includes(`href="assets/${variant.still}" download`));
+    }
+  }
+  for (const file of ['styles.css', 'gallery.js', 'assets/favicon.svg']) {
+    assert.ok((await readFile(path.join(output, file))).length > 0, file);
+  }
+});
