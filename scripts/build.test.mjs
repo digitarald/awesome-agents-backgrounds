@@ -74,12 +74,23 @@ test('build emits accessible cards, working asset links and no template markers'
   assert.equal((html.match(/aria-label="Wallpaper preview controls"/g) ?? []).length, 1);
   assert.match(html, /class="play" aria-pressed="false" aria-label="Play or pause preview"/);
   assert.match(html, /class="chat-toggle" aria-pressed="true" aria-label="Chat overlay"/);
-  assert.equal((html.match(/class="chat-simulation" role="img" aria-label="Mock Agents chat over the wallpaper, for scale; not interactive\."/g) ?? []).length, catalog.backgrounds.length);
+  assert.equal((html.match(/class="chat-simulation" role="img" aria-label="Mock Agents chat initial screen over the wallpaper, for scale; not interactive\."/g) ?? []).length, catalog.backgrounds.length);
+  for (const text of ['What’s the move?', 'This Computer', 'workspace', '>main</span>', 'Pitch your idea', 'Interactive', 'Allow all', 'Copilot Fusion', '>High</span>']) {
+    assert.equal(html.split(text).length - 1, catalog.backgrounds.length, text);
+  }
+  assert.doesNotMatch(html, /class="mock-message"|Ask anything/);
   assert.match(html, /prefers-reduced-motion|no-script/);
   assert.equal((html.match(/class="wallpaper"/g) ?? []).length, catalog.backgrounds.length);
   assert.match(html, /data-select="jelly-bop" aria-current="true"/);
   assert.match(html, /data-wallpaper="jelly-bop" data-variant="dark" data-active="true"/);
   assert.match(html, /id="how-to"/);
+  assert.match(html, /href="vscode:\/\/settings\/chat\.agentSessions\.preferredDarkBackgroundImage"/);
+  assert.match(html, /href="vscode-insiders:\/\/settings\/chat\.agentSessions\.preferredDarkBackgroundImage"/);
+  for (const scheme of ['vscode', 'vscode-insiders']) {
+    const link = html.match(new RegExp(`href="(${scheme}:\/\/agents\/new\?[^\"]+)"`));
+    assert.ok(link, scheme);
+    assert.equal(new URL(link[1]).searchParams.get('prompt'), 'Help me set up a background in the Agents window.');
+  }
   for (const entry of catalog.backgrounds) {
     assert.match(html, new RegExp(`aria-labelledby="${entry.id}-title"`));
     for (const variant of entry.variants) {

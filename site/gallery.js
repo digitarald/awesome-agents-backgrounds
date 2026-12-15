@@ -4,6 +4,7 @@ const buttons = [...document.querySelectorAll('[data-theme]')].filter(element =>
 const cards = [...document.querySelectorAll('[data-wallpaper]')];
 const labels = { dark: 'Dark', light: 'Light', 'light-contrast': 'Light +' };
 const index = [...document.querySelectorAll('[data-select]')];
+const settingsLinks = [...document.querySelectorAll('[data-background-settings]')];
 const toolbar = document.querySelector('.preview-toolbar');
 const play = toolbar.querySelector('.play');
 const chat = toolbar.querySelector('.chat-toggle');
@@ -112,6 +113,11 @@ function selectTheme(theme) {
     download.setAttribute('aria-label', `Download ${card.querySelector('h2').textContent} (current theme)`);
   }
   toolbar.querySelector('.preview-theme').textContent = labels[selected];
+  const setting = selected === 'dark' ? 'chat.agentSessions.preferredDarkBackgroundImage' : 'chat.agentSessions.preferredLightBackgroundImage';
+  for (const link of settingsLinks) {
+    link.href = `${link.dataset.backgroundSettings}://settings/${setting}`;
+    link.title = `Open the ${selected === 'dark' ? 'dark' : 'light'} background setting in ${link.dataset.backgroundSettings === 'vscode' ? 'VS Code' : 'VS Code Insiders'}.`;
+  }
   updatePlayButton();
 }
 

@@ -33,6 +33,7 @@ function setup(storage = new Map(), hash = '') {
   const stage = new Element();
   const how = new Element();
   const themes = ['auto', 'dark', 'light', 'light-contrast'].map(theme => new Element({ theme }));
+  const settingsLinks = ['vscode', 'vscode-insiders'].map(backgroundSettings => new Element({ backgroundSettings }));
   const cards = catalog.backgrounds.map(entry => {
     const card = new Element({ wallpaper: entry.id, active: String(Boolean(entry.featured)) });
     card.querySelector('script').textContent = JSON.stringify(Object.fromEntries(entry.variants.map(variant => [variant.id, variant])));
@@ -47,7 +48,7 @@ function setup(storage = new Map(), hash = '') {
   });
   const document = {
     documentElement: root,
-    querySelectorAll(selector) { return { '[data-theme]': themes, '[data-wallpaper]': cards, '[data-select]': index, '[data-how]': [] }[selector]; },
+    querySelectorAll(selector) { return { '[data-theme]': themes, '[data-wallpaper]': cards, '[data-select]': index, '[data-background-settings]': settingsLinks, '[data-how]': [] }[selector]; },
     querySelector(selector) { return { '.preview-toolbar': toolbar, '.gallery-stage': stage, '#how-to': how }[selector]; }
   };
   const location = { hash };
@@ -56,7 +57,7 @@ function setup(storage = new Map(), hash = '') {
   const history = { pushState(_state, _title, hash) { location.hash = hash; } };
   const sessionStorage = { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) };
   vm.runInNewContext(source, { document, window, history, location, sessionStorage, HTMLButtonElement: Element, console });
-  return { root, toolbar, cards, index, themes, storage, location, window };
+  return { root, toolbar, cards, index, themes, settingsLinks, storage, location, window };
 }
 
 const play = fixture => fixture.toolbar.querySelector('.play');
@@ -77,6 +78,7 @@ test('playback and chat overlay follow wallpaper and theme navigation', () => {
   assert.equal(image(card(fixture, 'jelly-bop')), 'assets/blobby-jelly-bop-dark-preview.webp');
   fixture.themes[2].dispatch('click');
   assert.equal(image(card(fixture, 'axon-fern')), 'assets/axon-fern-grid-light-12x24.webp');
+  assert.deepEqual(fixture.settingsLinks.map(link => link.getAttribute('href')), ['vscode://settings/chat.agentSessions.preferredLightBackgroundImage', 'vscode-insiders://settings/chat.agentSessions.preferredLightBackgroundImage']);
   assert.equal(play(fixture).getAttribute('aria-pressed'), 'true');
   chat(fixture).dispatch('click');
   select(fixture, 'moon-jelly').dispatch('click');
