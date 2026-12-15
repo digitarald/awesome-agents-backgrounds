@@ -58,7 +58,14 @@ export function card(entry, active = Boolean(entry.featured)) {
   <div class="stage-top"><h2 id="${escape(entry.id)}-title">${escape(entry.name)}</h2><span class="preview-label" aria-label="Current preview theme">Dark</span></div>
   <div class="preview">
     <img src="assets/${escape(dark.preview)}" alt="${escape(dark.alt)}" width="960" height="540" decoding="async" ${active ? 'fetchpriority="high"' : 'loading="lazy"'}>
-    <button type="button" class="play" aria-pressed="false" aria-label="Play or pause ${escape(entry.name)} preview" hidden><span class="play-symbol" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11"><path d="M3 2l6 4-6 4z"/></svg></span><span class="play-label">Play preview</span></button>
+    <div class="chat-simulation" role="img" aria-label="Mock Agents chat over the wallpaper, for scale; not interactive.">
+      <div class="chat-mock" aria-hidden="true">
+        <div class="mock-label"><span>AGENT</span><span>SAMPLE CHAT</span></div>
+        <div class="mock-message mock-user">Can we make this feel more like me?</div>
+        <div class="mock-message mock-agent"><span class="mock-agent-mark">&gt;_</span><span>Let’s give it a little atmosphere.</span></div>
+        <div class="mock-composer"><span>Ask anything...</span><span class="mock-send"><svg viewBox="0 0 16 16" width="14" height="14" fill="none"><path d="M8 13V3m-4 4 4-4 4 4"/></svg></span></div>
+      </div>
+    </div>
   </div>
   <div class="wallpaper-body">
     <div class="wallpaper-copy"><p class="credit">by ${author}${submitted}${assisted}</p><p class="description">${escape(entry.description)}</p></div>

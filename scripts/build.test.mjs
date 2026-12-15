@@ -71,6 +71,10 @@ test('build emits accessible cards, working asset links and no template markers'
   assert.doesNotMatch(html, /\{\{gallery\}\}/);
   assert.match(html, /id="gallery".*tabindex="-1"/);
   assert.match(html, /aria-label="Preview theme"/);
+  assert.equal((html.match(/aria-label="Wallpaper preview controls"/g) ?? []).length, 1);
+  assert.match(html, /class="play" aria-pressed="false" aria-label="Play or pause preview"/);
+  assert.match(html, /class="chat-toggle" aria-pressed="true" aria-label="Chat overlay"/);
+  assert.equal((html.match(/class="chat-simulation" role="img" aria-label="Mock Agents chat over the wallpaper, for scale; not interactive\."/g) ?? []).length, catalog.backgrounds.length);
   assert.match(html, /prefers-reduced-motion|no-script/);
   assert.equal((html.match(/class="wallpaper"/g) ?? []).length, catalog.backgrounds.length);
   assert.match(html, /data-select="jelly-bop" aria-current="true"/);

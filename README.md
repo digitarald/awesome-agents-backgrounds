@@ -12,7 +12,7 @@ A little atmosphere for the place where your agents live. ✳
 2. In the VS Code Agents window, open the Command Palette and run **Chat: Set Background...** → **Image...**.
 3. Pick your file. For these wallpapers, choose **Stretch** under **Chat: Change Background Layout...**.
 
-No extension, no agent turn. Stills are available if motion isn't your thing. The gallery previews are still until you hit play.
+No extension, no agent turn. Stills are available if motion isn't your thing. The gallery previews are still until you hit play; your playback and chat-overlay choices stay with you as you browse. The mock chat is for scale, not a live chat.
 
 ## Credits & license
 
