@@ -78,7 +78,13 @@ test('build emits accessible cards, working asset links and no template markers'
   for (const text of ['What’s the move?', 'This Computer', 'workspace', '>main</span>', 'Pitch your idea', 'Interactive', 'Allow all', 'Copilot Fusion', '>High</span>']) {
     assert.equal(html.split(text).length - 1, catalog.backgrounds.length, text);
   }
-  assert.doesNotMatch(html, /class="mock-message"|Ask anything/);
+  assert.doesNotMatch(html, /class="mock-message"|Ask anything|<svg|mock-icons/);
+  for (const icon of ['device-desktop', 'folder-compact', 'git-branch', 'sync', 'copilot', 'copilot-compact', 'chevron-left', 'add-compact', 'comment', 'settings-compact', 'mic-compact', 'voice-mode-compact']) {
+    const occurrences = html.match(new RegExp(`class="mock-icon codicon codicon-${icon}(?: mock-[^"]+)?" aria-hidden="true"`, 'g')) ?? [];
+    assert.equal(occurrences.length, catalog.backgrounds.length, icon);
+  }
+  assert.match(html, /class="codicon codicon-play" aria-hidden="true"/);
+  assert.match(html, /href="assets\/codicon-LICENSE\.txt" title="Microsoft Codicons — CC BY 4\.0"/);
   assert.match(html, /prefers-reduced-motion|no-script/);
   assert.equal((html.match(/class="wallpaper"/g) ?? []).length, catalog.backgrounds.length);
   assert.match(html, /data-select="jelly-bop" aria-current="true"/);
@@ -98,7 +104,13 @@ test('build emits accessible cards, working asset links and no template markers'
       assert.ok(html.includes(`href="assets/${variant.still}" download`));
     }
   }
-  for (const file of ['styles.css', 'gallery.js', 'assets/favicon.svg']) {
+  for (const file of ['styles.css', 'gallery.js', 'assets/favicon.svg', 'assets/codicon-LICENSE.txt']) {
     assert.ok((await readFile(path.join(output, file))).length > 0, file);
+  }
+  assert.equal((await readFile(path.join(output, 'assets/codicon.ttf'))).subarray(0, 4).toString('hex'), '00010000');
+  const css = await readFile(path.join(output, 'styles.css'), 'utf8');
+  assert.match(css, /font-family: codicon;\s+src: url\("assets\/codicon\.ttf"\) format\("truetype"\)/);
+  for (const icon of ['device-desktop', 'folder-compact', 'git-branch', 'sync', 'copilot', 'copilot-compact', 'chevron-left', 'add-compact', 'comment', 'settings-compact', 'mic-compact', 'voice-mode-compact', 'play', 'debug-pause']) {
+    assert.match(css, new RegExp(`\\.codicon-${icon}::before \\{ content: "\\\\e[0-9a-f]{3}"; \\}`), icon);
   }
 });

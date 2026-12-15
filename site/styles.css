@@ -1,3 +1,9 @@
+@font-face {
+  font-family: codicon;
+  src: url("assets/codicon.ttf") format("truetype");
+  font-display: block;
+}
+
 :root {
   color-scheme: dark;
   --canvas: #1f1f1f;
@@ -129,15 +135,29 @@ h1 .title-last span { color: var(--accent); }
 .play[aria-pressed="true"], .chat-toggle[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 .play:focus-visible, .chat-toggle:focus-visible { outline-offset: 2px; }
 .play-symbol { width: 11px; height: 11px; display: grid; place-items: center; }
-.play-symbol svg { fill: currentColor; }
+.play-symbol .codicon { font-size: 12px; }
 .preview { position: relative; aspect-ratio: 16 / 9; isolation: isolate; overflow: hidden; background: #1f1f1f; outline: 1px solid var(--line); container-type: inline-size; }
 .preview img { width: 100%; height: 100%; display: block; object-fit: contain; }
-.mock-icons { position: absolute; width: 0; height: 0; overflow: hidden; }
+.codicon { display: inline-block; font: normal normal normal 16px/1 codicon; text-decoration: none; text-align: center; text-rendering: auto; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; user-select: none; }
+.codicon-device-desktop::before { content: "\ea7a"; }
+.codicon-folder-compact::before { content: "\ec8c"; }
+.codicon-git-branch::before { content: "\ec6f"; }
+.codicon-sync::before { content: "\ea77"; }
+.codicon-copilot::before { content: "\ec1e"; }
+.codicon-copilot-compact::before { content: "\ec8a"; }
+.codicon-chevron-left::before { content: "\eab5"; }
+.codicon-add-compact::before { content: "\ec9f"; }
+.codicon-comment::before { content: "\ea6b"; }
+.codicon-settings-compact::before { content: "\ecc2"; }
+.codicon-mic-compact::before { content: "\ecea"; }
+.codicon-voice-mode-compact::before { content: "\eccc"; }
+.codicon-play::before { content: "\eb2c"; }
+.codicon-debug-pause::before { content: "\ead1"; }
 .chat-simulation { position: absolute; inset: 0; display: none; pointer-events: none; }
 :root[data-enhanced][data-simulation="true"] .chat-simulation { display: block; }
 .chat-mock { position: absolute; top: 31%; left: 50%; width: min(90%, 800px); color: var(--mock-text); font-size: clamp(11px, 1.35cqw, 14px); line-height: 1.25; transform: translateX(-50%); }
 .mock-greeting { margin-bottom: clamp(20px, 5.5cqw, 52px); text-align: center; font-size: clamp(16px, 3cqw, 28px); line-height: 1.15; font-weight: 700; text-shadow: 0 1px 4px var(--canvas); }
-.mock-icon { width: 14px; height: 14px; flex: 0 0 14px; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.mock-icon { width: 16px; height: 16px; flex: 0 0 16px; }
 .mock-context { display: flex; align-items: center; gap: clamp(7px, 1.6cqw, 16px); margin: 0 0 6px; color: var(--mock-muted); white-space: nowrap; }
 .mock-context span, .mock-toolbar-side span { display: inline-flex; align-items: center; gap: 4px; }
 .mock-context-chevron { margin-left: 2px; }
@@ -206,7 +226,7 @@ code { color: var(--text); font: .9em ui-monospace, "SFMono-Regular", Consolas, 
   .mock-greeting { margin-bottom: 8px; }
   .mock-context { gap: 7px; margin-bottom: 4px; }
   .mock-context .mock-context-extra { display: none; }
-  .mock-icon { width: 12px; height: 12px; flex-basis: 12px; }
+  .mock-icon { width: 14px; height: 14px; flex-basis: 14px; font-size: 14px; }
   .mock-composer { height: 52px; padding: 6px 8px 5px; gap: 3px; }
   .wallpaper-body { margin-top: 11px; gap: 10px; }
   .wallpaper-actions { justify-content: flex-start; }

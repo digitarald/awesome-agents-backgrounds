@@ -16,4 +16,4 @@ No extension, no agent turn. Stills are available if motion isn't your thing. Th
 
 ## Credits & license
 
-Artwork: [@digitarald](https://github.com/digitarald), with GitHub Copilot. [CC BY 4.0](LICENSE-ARTWORK) for artwork; [MIT](LICENSE) for the site and tooling. Independent and community-made; not affiliated with Microsoft or GitHub.
+Artwork: [@digitarald](https://github.com/digitarald), with GitHub Copilot. [CC BY 4.0](LICENSE-ARTWORK) for artwork; [MIT](LICENSE) for the site and tooling. The mock chat uses [Microsoft Codicons](https://github.com/microsoft/vscode-codicons), subset to the displayed glyphs and licensed under [CC BY 4.0](assets/codicon-LICENSE.txt). Independent and community-made; not affiliated with Microsoft or GitHub.

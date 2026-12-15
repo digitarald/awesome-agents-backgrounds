@@ -62,27 +62,27 @@ export function card(entry, active = Boolean(entry.featured)) {
       <div class="chat-mock" aria-hidden="true">
         <div class="mock-greeting">What’s the move?</div>
         <div class="mock-context">
-          <span><svg class="mock-icon"><use href="#mock-computer"/></svg>This Computer</span>
-          <span><svg class="mock-icon"><use href="#mock-folder"/></svg>workspace</span>
-          <span><svg class="mock-icon"><use href="#mock-branch"/></svg>main</span>
-          <span class="mock-context-extra"><svg class="mock-icon"><use href="#mock-sync"/></svg>2</span>
-          <span class="mock-context-extra"><svg class="mock-icon"><use href="#mock-agent"/></svg>Copilot</span>
-          <svg class="mock-icon mock-context-chevron"><use href="#mock-chevron"/></svg>
+          <span><i class="mock-icon codicon codicon-device-desktop" aria-hidden="true"></i>This Computer</span>
+          <span><i class="mock-icon codicon codicon-folder-compact" aria-hidden="true"></i>workspace</span>
+          <span><i class="mock-icon codicon codicon-git-branch" aria-hidden="true"></i>main</span>
+          <span class="mock-context-extra"><i class="mock-icon codicon codicon-sync" aria-hidden="true"></i>2</span>
+          <span class="mock-context-extra"><i class="mock-icon codicon codicon-copilot" aria-hidden="true"></i>Copilot</span>
+          <i class="mock-icon codicon codicon-chevron-left mock-context-chevron" aria-hidden="true"></i>
         </div>
         <div class="mock-composer">
           <div class="mock-placeholder">Pitch your idea</div>
           <div class="mock-toolbar">
             <div class="mock-toolbar-side">
-              <svg class="mock-icon"><use href="#mock-plus"/></svg>
-              <span><svg class="mock-icon"><use href="#mock-chat"/></svg>Interactive</span>
+              <i class="mock-icon codicon codicon-add-compact" aria-hidden="true"></i>
+              <span><i class="mock-icon codicon codicon-comment" aria-hidden="true"></i>Interactive</span>
               <span class="mock-permission">Allow all</span>
             </div>
             <div class="mock-toolbar-side mock-toolbar-right">
-              <span class="mock-model"><svg class="mock-icon"><use href="#mock-agent"/></svg>Copilot Fusion</span>
+              <span class="mock-model"><i class="mock-icon codicon codicon-copilot-compact" aria-hidden="true"></i>Copilot Fusion</span>
               <span class="mock-quality">High</span>
-              <svg class="mock-icon"><use href="#mock-tools"/></svg>
-              <svg class="mock-icon"><use href="#mock-mic"/></svg>
-              <svg class="mock-icon mock-wave"><use href="#mock-wave"/></svg>
+              <i class="mock-icon codicon codicon-settings-compact" aria-hidden="true"></i>
+              <i class="mock-icon codicon codicon-mic-compact" aria-hidden="true"></i>
+              <i class="mock-icon codicon codicon-voice-mode-compact mock-wave" aria-hidden="true"></i>
             </div>
           </div>
         </div>

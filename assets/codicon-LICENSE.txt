@@ -1,0 +1,13 @@
+Microsoft Codicons
+Copyright (c) Microsoft Corporation.
+
+Source: https://github.com/microsoft/vscode-codicons
+Package: @vscode/codicons 0.0.46-54 (font version 1.15)
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+The bundled codicon.ttf is a subset of the official font containing only the
+icons displayed by this gallery. The glyphs were not redesigned. The source
+repository also provides its license at:
+https://github.com/microsoft/vscode-codicons/blob/main/LICENSE

@@ -36,7 +36,7 @@ function updatePlayButton() {
   const playingNow = Boolean(activeCard?.playing);
   play.setAttribute('aria-pressed', String(playingNow));
   play.setAttribute('aria-label', `Play or pause ${activeCard ? activeCard.querySelector('h2').textContent : ''} preview`);
-  play.querySelector('.play-symbol path').setAttribute('d', playingNow ? 'M3 2h2v8H3z M7 2h2v8H7z' : 'M3 2l6 4-6 4z');
+  play.querySelector('.play-symbol .codicon').setAttribute('class', `codicon ${playingNow ? 'codicon-debug-pause' : 'codicon-play'}`);
   play.querySelector('.play-label').textContent = failed ? 'Retry preview' : playingNow ? 'Pause preview' : 'Play preview';
   if (failed) {
     play.title = 'The animation could not load. You can retry or download it below.';

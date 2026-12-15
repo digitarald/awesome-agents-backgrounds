@@ -61,6 +61,7 @@ function setup(storage = new Map(), hash = '') {
 }
 
 const play = fixture => fixture.toolbar.querySelector('.play');
+const playIcon = fixture => play(fixture).querySelector('.play-symbol .codicon').getAttribute('class');
 const chat = fixture => fixture.toolbar.querySelector('.chat-toggle');
 const card = (fixture, id) => fixture.cards.find(element => element.dataset.wallpaper === id);
 const image = element => element.querySelector('.preview img').getAttribute('src');
@@ -69,8 +70,10 @@ const select = (fixture, id) => fixture.index.find(element => element.dataset.se
 test('playback and chat overlay follow wallpaper and theme navigation', () => {
   const fixture = setup();
   assert.equal(play(fixture).getAttribute('aria-pressed'), 'false');
+  assert.equal(playIcon(fixture), 'codicon codicon-play');
   assert.equal(chat(fixture).getAttribute('aria-pressed'), 'true');
   play(fixture).dispatch('click');
+  assert.equal(playIcon(fixture), 'codicon codicon-debug-pause');
   select(fixture, 'axon-fern').dispatch('click');
   assert.equal(fixture.location.hash, '#art-axon-fern');
   assert.equal(play(fixture).getAttribute('aria-pressed'), 'true');
@@ -103,6 +106,7 @@ test('tab preferences survive reload and a failed animation can be retried', () 
   assert.equal(chat(fixture).getAttribute('aria-pressed'), 'false');
   card(fixture, 'axon-fern').querySelector('.preview img').dispatch('error');
   assert.equal(play(fixture).getAttribute('aria-pressed'), 'false');
+  assert.equal(playIcon(fixture), 'codicon codicon-play');
   assert.equal(play(fixture).querySelector('.play-label').textContent, 'Retry preview');
   assert.equal(image(card(fixture, 'axon-fern')), 'assets/axon-fern-dark-preview.webp');
   play(fixture).dispatch('click');

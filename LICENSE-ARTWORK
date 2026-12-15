@@ -2,7 +2,8 @@ Artwork license: Creative Commons Attribution 4.0 International (CC BY 4.0)
 
 Wallpaper artwork and its previews in `assets/` are licensed under CC BY 4.0
 unless a specific asset states otherwise. The favicon, site, and tooling use
-the MIT license in `LICENSE`.
+the MIT license in `LICENSE`. The third-party Codicon font has its own
+attribution and CC BY 4.0 notice in `assets/codicon-LICENSE.txt`.
 
 License summary: https://creativecommons.org/licenses/by/4.0/
 Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
