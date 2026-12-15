@@ -9,8 +9,11 @@ const toolbar = document.querySelector('.preview-toolbar');
 const play = toolbar.querySelector('.play');
 const chat = toolbar.querySelector('.chat-toggle');
 const stage = document.querySelector('.gallery-stage');
+const shareStatus = document.querySelector('#share-status');
+const basePath = location.pathname.replace(/wallpapers\/[^/]+\/?$/, '').replace(/\/?$/, '/');
 const preferenceKey = 'awesome-agents-preview';
-const featuredCard = cards.find(card => card.dataset.active === 'true');
+const featuredCard = cards.find(card => card.dataset.wallpaper === root.dataset.featured) ?? cards.find(card => card.dataset.active === 'true');
+let statusTimer;
 let playing = false;
 let simulation = true;
 let activeCard;
@@ -45,9 +48,27 @@ function updatePlayButton() {
   }
 }
 
+function assetUrl(file) { return `${basePath}assets/${file}`; }
+function wallpaperPath(id) { return `${basePath}wallpapers/${id}/`; }
+
+function updateMetadata(card) {
+  const title = card ? `${card.querySelector('h2').textContent} | ${root.dataset.siteTitle}` : root.dataset.siteTitle;
+  const description = card ? card.dataset.socialDescription : root.dataset.siteDescription;
+  const image = card ? card.dataset.socialImage : root.dataset.siteImage;
+  const alt = card ? card.dataset.socialAlt : root.dataset.siteImageAlt;
+  const url = card ? `${root.dataset.siteUrl}wallpapers/${card.dataset.wallpaper}/` : root.dataset.siteUrl;
+  document.title = title;
+  for (const [selector, value] of [
+    ['meta[name="description"]', description], ['meta[property="og:title"]', title], ['meta[property="og:description"]', description],
+    ['meta[property="og:url"]', url], ['meta[property="og:image"]', image], ['meta[property="og:image:alt"]', alt],
+    ['meta[name="twitter:title"]', title], ['meta[name="twitter:description"]', description], ['meta[name="twitter:image"]', image], ['meta[name="twitter:image:alt"]', alt], ['meta[name="twitter:url"]', url]
+  ]) { document.querySelector(selector).setAttribute('content', value); }
+  document.querySelector('link[rel="canonical"]').setAttribute('href', url);
+}
+
 function updateImage(card) {
   const value = playing && card === activeCard && !card.failed;
-  const source = `assets/${value ? card.variant.file : card.variant.preview}`;
+  const source = assetUrl(value ? card.variant.file : card.variant.preview);
   card.playing = value;
   if (card.image.getAttribute('src') !== source) { card.image.src = source; }
 }
@@ -67,10 +88,11 @@ function setSimulation(value) {
   savePreferences();
 }
 
-function selectWallpaper(id, reveal = false) {
+function selectWallpaper(id, reveal = false, shared = false) {
   const next = cards.find(card => card.dataset.wallpaper === id);
   if (!next) { return; }
   activeCard = next;
+  updateMetadata(shared ? next : undefined);
   for (const card of cards) {
     const active = card === activeCard;
     card.dataset.active = String(active);
@@ -109,7 +131,7 @@ function selectTheme(theme) {
     card.dataset.variant = selected;
     card.querySelector('.preview-label').textContent = labels[selected];
     const download = card.querySelector('.download');
-    download.href = `assets/${variant.file}`;
+    download.href = assetUrl(variant.file);
     download.setAttribute('aria-label', `Download ${card.querySelector('h2').textContent} (current theme)`);
   }
   toolbar.querySelector('.preview-theme').textContent = labels[selected];
@@ -142,22 +164,50 @@ for (const button of buttons) {
   button.addEventListener('click', () => selectTheme(button.dataset.theme));
 }
 
+for (const link of document.querySelectorAll('a[href*="assets/"]')) {
+  const href = link.getAttribute('href');
+  link.href = assetUrl(href.slice(href.indexOf('assets/') + 'assets/'.length));
+}
+
 for (const link of index) {
+  link.href = wallpaperPath(link.dataset.select);
   link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { return; }
     event.preventDefault();
-    selectWallpaper(link.dataset.select, true);
-    if (location.hash !== link.hash) { history.pushState(null, '', link.hash); }
+    if (location.pathname !== wallpaperPath(link.dataset.select)) { history.pushState(null, '', wallpaperPath(link.dataset.select)); }
+    selectWallpaper(link.dataset.select, true, true);
   });
 }
 
-function selectFromHash() {
-  const id = location.hash.match(/^#art-([a-z0-9-]+)$/)?.[1];
-  if (id && cards.some(card => card.dataset.wallpaper === id)) { selectWallpaper(id); }
-  else if (!location.hash) { selectWallpaper(featuredCard.dataset.wallpaper); }
+for (const link of document.querySelectorAll('[data-share]')) {
+  link.href = link.dataset.share === 'gallery' ? basePath : wallpaperPath(link.dataset.share);
+  link.addEventListener('click', async event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !navigator.clipboard?.writeText) { return; }
+    event.preventDefault();
+    window.clearTimeout(statusTimer);
+    try {
+      await navigator.clipboard.writeText(link.href);
+      shareStatus.textContent = 'Link copied.';
+      statusTimer = window.setTimeout(() => { shareStatus.textContent = ''; }, 3000);
+    } catch (error) {
+      console.warn('Could not copy the share link.', error);
+      shareStatus.textContent = 'Couldn’t copy. Open the link in a new tab to copy it from the address bar.';
+    }
+  });
 }
 
-window.addEventListener('hashchange', selectFromHash);
+function selectFromLocation() {
+  const path = location.pathname.match(/\/wallpapers\/([a-z0-9-]+)\/?$/)?.[1];
+  const hash = location.hash.match(/^#art-([a-z0-9-]+)$/)?.[1];
+  if (path && cards.some(card => card.dataset.wallpaper === path)) { selectWallpaper(path, false, true); }
+  else if (hash && cards.some(card => card.dataset.wallpaper === hash)) {
+    history.replaceState(null, '', wallpaperPath(hash));
+    selectWallpaper(hash, false, true);
+  } else if (!location.hash) { selectWallpaper(featuredCard.dataset.wallpaper); }
+}
+
+window.addEventListener('hashchange', selectFromLocation);
+window.addEventListener('popstate', selectFromLocation);
 
 const how = document.querySelector('#how-to');
 for (const link of document.querySelectorAll('[data-how]')) {
@@ -170,9 +220,10 @@ system.addEventListener('change', () => {
   }
 });
 
+document.querySelector('.brand').href = basePath;
 activeCard = featuredCard;
 selectTheme('auto');
-selectFromHash();
+selectFromLocation();
 root.dataset.simulation = String(simulation);
 chat.setAttribute('aria-pressed', String(simulation));
 toolbar.hidden = false;

@@ -41,7 +41,7 @@
       "assistedBy": "GitHub Copilot",
       "license": "CC-BY-4.0",
       "variants": [
-        { "id": "dark", "label": "Dark", "file": "blobby-jelly-bop-dark.webp", "preview": "blobby-jelly-bop-dark-preview.webp", "still": "blobby-jelly-bop-dark-still.webp", "alt": "A blue, drop-shaped 3D ASCII pet with antennae, bouncing and leaving sparks against dark charcoal.", "stillFrame": 45 },
+        { "id": "dark", "label": "Dark", "file": "blobby-jelly-bop-dark.webp", "preview": "blobby-jelly-bop-dark-preview.webp", "still": "blobby-jelly-bop-dark-still.webp", "alt": "A blue, drop-shaped 3D ASCII pet with antennae, bouncing and leaving sparks against dark charcoal.", "stillFrame": 45, "socialFrame": 60 },
         { "id": "light", "label": "Light", "file": "blobby-jelly-bop-light.webp", "preview": "blobby-jelly-bop-light-preview.webp", "still": "blobby-jelly-bop-light-still.webp", "alt": "A blue, drop-shaped 3D ASCII pet with antennae, bouncing and leaving sparks on a light background.", "stillFrame": 45 },
         { "id": "light-contrast", "label": "Light +", "file": "blobby-jelly-bop-light-contrast.webp", "preview": "blobby-jelly-bop-light-contrast-preview.webp", "still": "blobby-jelly-bop-light-contrast-still.webp", "alt": "A higher-contrast blue, drop-shaped 3D ASCII pet with antennae, bouncing and leaving sparks on a light background.", "stillFrame": 45 }
       ]

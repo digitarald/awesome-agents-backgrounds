@@ -6,6 +6,7 @@
   "description": "A tiny gallery of animated backgrounds for the VS Code Agents window.",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "social": "python3 scripts/social.py",
     "test": "node --test",
     "start": "npm run build && node scripts/serve.mjs"
   },

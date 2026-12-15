@@ -6,6 +6,8 @@ A little atmosphere for the place where your agents live. ✳
 
 **[Explore the gallery](https://digitarald.github.io/awesome-agents-backgrounds/)** · [Submit a background](CONTRIBUTING.md)
 
+Share a wallpaper: [Jelly Bop — Orbit](https://digitarald.github.io/awesome-agents-backgrounds/wallpapers/jelly-bop/) · [Axon Fern](https://digitarald.github.io/awesome-agents-backgrounds/wallpapers/axon-fern/) · [Moon Jelly](https://digitarald.github.io/awesome-agents-backgrounds/wallpapers/moon-jelly/).
+
 ## Make it yours
 
 1. Download a wallpaper from the gallery (dark, light, or higher-contrast light).

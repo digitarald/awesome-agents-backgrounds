@@ -1,26 +1,21 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" {{site-data}}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="A tiny, open gallery of animated backgrounds for the VS Code Agents window. Find a little atmosphere for your agents.">
   <meta name="theme-color" content="#1f1f1f">
-  <meta property="og:title" content="Awesome Agents Backgrounds">
-  <meta property="og:description" content="A little atmosphere for the place where your agents live.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://digitarald.github.io/awesome-agents-backgrounds/assets/cover.webp">
-  <title>Awesome Agents Backgrounds</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/codicon.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <script src="gallery.js" defer></script>
+  {{metadata}}
+  <link rel="icon" href="{{asset-prefix}}assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="{{asset-prefix}}assets/codicon.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="{{asset-prefix}}styles.css">
+  <script src="{{asset-prefix}}gallery.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#gallery">Skip to wallpapers</a>
   <div class="shell">
     <header class="header">
-      <a class="brand" href="./" aria-label="Awesome Agents Backgrounds home"><span class="brand-mark" aria-hidden="true">&gt;_</span><span>awesome<span>.</span>agents<span>.</span>backgrounds</span></a>
+      <a class="brand" href="{{home}}" aria-label="Awesome Agents Backgrounds home"><span class="brand-mark" aria-hidden="true">&gt;_</span><span>awesome<span>.</span>agents<span>.</span>backgrounds</span></a>
       <nav aria-label="Main navigation">
         <a href="https://github.com/digitarald/awesome-agents-backgrounds">GitHub <span aria-hidden="true">↗</span></a>
         <a href="#how-to" data-how>How to use <span aria-hidden="true">↘</span></a>
@@ -64,10 +59,11 @@
     </main>
 
     <footer class="footer">
-      <p>Made for the in-between moments. <a href="https://github.com/digitarald/awesome-agents-backgrounds/blob/main/CONTRIBUTING.md">Add yours <span aria-hidden="true">↗</span></a></p>
-      <p>Independent / not affiliated with Microsoft or GitHub. <a href="https://github.com/digitarald/awesome-agents-backgrounds/blob/main/LICENSE-ARTWORK">CC BY 4.0</a> · <a href="assets/codicon-LICENSE.txt" title="Microsoft Codicons — CC BY 4.0">Codicons</a></p>
+      <p>Made for the in-between moments. <a href="https://github.com/digitarald/awesome-agents-backgrounds/blob/main/CONTRIBUTING.md">Add yours <span aria-hidden="true">↗</span></a> · <a data-share="gallery" href="{{home}}" title="Copy the gallery link" aria-label="Share gallery">Share gallery</a></p>
+      <p>Independent / not affiliated with Microsoft or GitHub. <a href="https://github.com/digitarald/awesome-agents-backgrounds/blob/main/LICENSE-ARTWORK">CC BY 4.0</a> · <a href="{{asset-prefix}}assets/codicon-LICENSE.txt" title="Microsoft Codicons — CC BY 4.0">Codicons</a></p>
     </footer>
   </div>
+  <p class="share-status" id="share-status" role="status" aria-live="polite"></p>
   <noscript><p class="no-script">JavaScript is off. All wallpapers and downloads are listed below; use the index to jump between them.</p></noscript>
 </body>
 </html>

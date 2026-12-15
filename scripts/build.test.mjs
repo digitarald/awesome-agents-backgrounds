@@ -38,6 +38,8 @@ test('catalog contains unique IDs and files and all theme variants', () => {
   assert.throws(() => validate(unsafe), /invalid or duplicate file/);
   const frame = copy(); frame.backgrounds[2].variants[0].stillFrame = -1;
   assert.throws(() => validate(frame), /stillFrame must be a non-negative integer/);
+  const socialFrame = copy(); socialFrame.backgrounds[2].variants[0].socialFrame = -1;
+  assert.throws(() => validate(socialFrame), /socialFrame must be a non-negative integer/);
   const featured = copy(); featured.backgrounds[0].featured = true;
   assert.throws(() => validate(featured), /Only one wallpaper/);
 });
@@ -68,7 +70,7 @@ test('all files exist and full wallpapers, stills and previews have valid dimens
 test('build emits accessible cards, working asset links and no template markers', async () => {
   const output = await build();
   const html = await readFile(path.join(output, 'index.html'), 'utf8');
-  assert.doesNotMatch(html, /\{\{gallery\}\}/);
+  assert.doesNotMatch(html, /\{\{[^}]+\}\}/);
   assert.match(html, /id="gallery".*tabindex="-1"/);
   assert.match(html, /aria-label="Preview theme"/);
   assert.equal((html.match(/aria-label="Wallpaper preview controls"/g) ?? []).length, 1);
@@ -104,7 +106,7 @@ test('build emits accessible cards, working asset links and no template markers'
       assert.ok(html.includes(`href="assets/${variant.still}" download`));
     }
   }
-  for (const file of ['styles.css', 'gallery.js', 'assets/favicon.svg', 'assets/codicon-LICENSE.txt']) {
+  for (const file of ['styles.css', 'gallery.js', 'assets/favicon.svg', 'assets/codicon-LICENSE.txt', 'sitemap.xml', 'robots.txt']) {
     assert.ok((await readFile(path.join(output, file))).length > 0, file);
   }
   assert.equal((await readFile(path.join(output, 'assets/codicon.ttf'))).subarray(0, 4).toString('hex'), '00010000');
@@ -113,4 +115,57 @@ test('build emits accessible cards, working asset links and no template markers'
   for (const icon of ['device-desktop', 'folder-compact', 'git-branch', 'sync', 'copilot', 'copilot-compact', 'chevron-left', 'add-compact', 'comment', 'settings-compact', 'mic-compact', 'voice-mode-compact', 'play', 'debug-pause']) {
     assert.match(css, new RegExp(`\\.codicon-${icon}::before \\{ content: "\\\\e[0-9a-f]{3}"; \\}`), icon);
   }
+});
+
+function meta(html, key) {
+  const tag = html.split('\n').find(line => line.includes(`="${key}"`));
+  return tag?.match(/content="([^"]+)"/)?.[1];
+}
+
+function png(data) {
+  assert.equal(data.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  return [data.readUInt32BE(16), data.readUInt32BE(20)];
+}
+
+test('landing and each wallpaper have unique static social metadata and images', async () => {
+  const output = await build();
+  const base = 'https://digitarald.github.io/awesome-agents-backgrounds/';
+  const rootHtml = await readFile(path.join(output, 'index.html'), 'utf8');
+  assert.equal(meta(rootHtml, 'og:title'), 'Awesome Agents Backgrounds');
+  assert.equal(meta(rootHtml, 'og:url'), base);
+  assert.equal(meta(rootHtml, 'og:image'), `${base}assets/social/landing.png`);
+  assert.equal(meta(rootHtml, 'og:image:width'), '1200');
+  assert.equal(meta(rootHtml, 'og:image:height'), '630');
+  assert.equal(meta(rootHtml, 'twitter:card'), 'summary_large_image');
+  assert.match(rootHtml, /data-share="gallery" href="\.\/"/);
+  const sitemap = await readFile(path.join(output, 'sitemap.xml'), 'utf8');
+  assert.match(sitemap, new RegExp(`<loc>${base}</loc>`));
+  assert.match(await readFile(path.join(output, 'robots.txt'), 'utf8'), new RegExp(`Sitemap: ${base}sitemap.xml`));
+  const images = new Set();
+  for (const entry of catalog.backgrounds) {
+    const html = await readFile(path.join(output, 'wallpapers', entry.id, 'index.html'), 'utf8');
+    const url = `${base}wallpapers/${entry.id}/`;
+    const image = `${base}assets/social/${entry.id}.png`;
+    assert.equal(meta(html, 'og:title'), `${entry.name} | Awesome Agents Backgrounds`);
+    assert.equal(meta(html, 'og:description'), `${entry.tagline} ${entry.description}`);
+    assert.equal(meta(html, 'og:url'), url);
+    assert.equal(meta(html, 'og:image'), image);
+    assert.equal(meta(html, 'og:image:alt'), `${entry.name}: ${entry.variants[0].alt}`);
+    assert.equal(meta(html, 'twitter:image'), image);
+    assert.equal(meta(html, 'twitter:url'), url);
+    assert.match(html, new RegExp(`<link rel="canonical" href="${url}">`));
+    assert.match(html, new RegExp(`data-wallpaper="${entry.id}" data-variant="dark" data-active="true"`));
+    assert.match(html, new RegExp(`data-share="${entry.id}" href="\.\./\.\./wallpapers/${entry.id}/"`));
+    assert.match(html, /href="\.\.\/\.\.\/styles\.css"/);
+    assert.match(html, /src="\.\.\/\.\.\/assets\//);
+    assert.match(html, /href="\.\.\/\.\.\/assets\//);
+    assert.doesNotMatch(html, /\{\{[^}]+\}\}/);
+    assert.match(sitemap, new RegExp(`<loc>${url}</loc>`));
+    const data = await readFile(path.join(output, 'assets/social', `${entry.id}.png`));
+    assert.deepEqual(png(data), [1200, 630]);
+    assert.ok(data.length < 500_000);
+    images.add(data.toString('base64'));
+  }
+  assert.equal(images.size, catalog.backgrounds.length);
+  assert.deepEqual(png(await readFile(path.join(output, 'assets/social/landing.png'))), [1200, 630]);
 });
